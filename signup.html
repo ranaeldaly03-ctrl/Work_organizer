@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+        background: #f5efe6;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        display: flex;
+        width: 900px;
+        background: #fff;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .content {
+        flex: 1;
+        padding: 50px;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .input-box {
+        margin-bottom: 20px;
+    }
+
+    .input-box label {
+        display: block;
+        margin-bottom: 6px;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .input-field {
+        background: #f5efe6;
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    .input-field input {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 14px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: #e6c7a9;
+        color: #333;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        background: #d8b396;
+    }
+
+    p {
+        margin-top: 15px;
+        font-size: 14px;
+        color: #666;
+    }
+
+    a {
+        color: #b08968;
+        text-decoration: none;
+        font-weight: bold;
+        margin-left: 5px;
+    }
+
+    .image-side {
+        flex: 1;
+        background: #f5efe6;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .image-side img {
+        width: 80%;
+    }
+
+    @media(max-width: 768px){
+        .container {
+            flex-direction: column;
+            width: 90%;
+        }
+
+        .image-side {
+            display: none;
+        }
+    }
+</style>
+
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="content">
+            <h2>Create Account</h2>
+
+            <div class="input-box">
+                <label>Email</label>
+                <div class="input-field">
+                    <input id="email" placeholder="Name@gmail.com">
+                </div>
+            </div>
+
+            <div class="input-box">
+                <label>Password</label>
+                <div class="input-field">
+                    <input id="password" type="password" placeholder="Enter your password">
+                </div>
+            </div>
+
+            <button onclick="register()">sign Up</button>
+
+            <p>
+                Already have an account?
+                <a href="login.html">Login</a>
+            </p>
+        </div>
+
+
+        <div class="image-side">
+            <img src="signup.png" alt="illustration">
+        </div>
+
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:5000";
+
+        async function register() {
+            await fetch(API + "/register", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    email: document.getElementById("email").value,
+                    password: document.getElementById("password").value
+                })
+            });
+
+            alert("Done ✅");
+            window.location = "login.html";
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #f5efe6, #e6d3b3);
+    min-height: 100vh;
+}
+
+/* Container */
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 {
+    color: #333;
+}
+
+.logout {
+    background: #d4a373;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+.logout:hover {
+    background: #b08968;
+}
+
+/* Profile */
+.profile {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.profile img {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 4px solid #e6c7a9;
+    object-fit: cover;
+}
+
+.upload-box {
+    margin-top: 10px;
+}
+
+.upload-box input {
+    display: none;
+}
+
+.upload-label {
+    display: inline-block;
+    padding: 8px 15px;
+    background: #e6c7a9;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.upload-label:hover {
+    background: #d8b396;
+}
+
+/* Section Card */
+.card {
+    background: #f9f5f0;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+/* Inputs */
+input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #fff;
+    margin-bottom: 10px;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 10px;
+    background: #e6c7a9;
+    color: #333;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #d8b396;
+}
+
+/* Items */
+ul {
+    list-style: none;
+    margin-top: 10px;
+}
+
+li {
+    background: #fff;
+    padding: 12px 15px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+li:hover {
+    background: #e6c7a9;
+    transform: scale(1.02);
+}
+
+/* Empty */
+.empty {
+    text-align: center;
+    color: #aaa;
+    margin-top: 10px;
+}
+</style>
+
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>Dashboard</h1>
+            <button class="logout" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Profile -->
+        <div class="profile">
+            <img id="profilePic">
+
+            <div class="upload-box">
+                <label class="upload-label">
+                    Upload Image
+                    <input type="file" id="image" onchange="uploadImage()">
+                </label>
+            </div>
+        </div>
+
+        <!-- Add Item -->
+        <div class="card">
+            <h3>Add New Item</h3>
+            <input id="name" type="text" placeholder="Enter item name">
+            <button onclick="addItem()">Add</button>
+        </div>
+
+        <button onclick="openCalendar()">📅 Calendar</button>
+
+        <!-- Items -->
+        <div class="card">
+            <h3>Your Items</h3>
+            <ul id="items"></ul>
+            <p id="emptyMsg" class="empty">No items yet...</p>
+        </div>
+
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:5000";
+
+        // --------------- CHECK LOGIN ---------------
+        if (!localStorage.getItem("user_id")) {
+            window.location = "login.html";
+        }
+
+        // --------------- LOGOUT ---------------
+        function logout() {
+            localStorage.removeItem("user_id");
+            window.location = "login.html";
+        }
+
+        // --------------- ITEM ---------------
+        async function addItem() {
+            const nameInput = document.getElementById("name");
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                alert("Write item name😅");
+                return;
+            }
+
+            await fetch(API + "/items", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    name,
+                    user_id: localStorage.getItem("user_id")
+                })
+            });
+
+            nameInput.value = "";
+            loadItems();
+        }
+
+
+        async function loadItems() {
+            const res = await fetch(API + "/items/" + localStorage.getItem("user_id"));
+            const data = await res.json();
+
+            const list = document.getElementById("items");
+            const emptyMsg = document.getElementById("emptyMsg");
+
+            list.innerHTML = "";
+
+            if (data.length === 0) {
+                if (emptyMsg) emptyMsg.style.display = "block";
+                return;
+            } else {
+                if (emptyMsg) emptyMsg.style.display = "none";
+            }
+
+            data.forEach(i => {
+                const li = document.createElement("li");
+
+                li.innerHTML = `
+                    <span>${i.name}</span>
+                    <button onclick="deleteItem(${i.id})">🗑️</button>
+                `;
+
+                li.onclick = () => {
+                    window.location = "item.html?id=" + i.id;
+                };
+
+                list.appendChild(li);
+            });
+        }
+
+
+
+        async function deleteItem(id) {
+            if (!confirm("Are you sure? 😅")) return;
+
+            await fetch(API + "/delete-item/" + id, {
+                method: "DELETE"
+            });
+
+            loadItems();
+        }
+
+        // --------------- UPLOAD IMAGE ---------------
+        async function uploadImage() {
+            const fileInput = document.getElementById("image");
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert("Choose file or photo first😅");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("image", file);
+
+            await fetch(API + "/upload-profile/" + localStorage.getItem("user_id"), {
+                method: "POST",
+                body: formData
+            });
+
+            loadProfile();
+        }
+
+
+        function openCalendar() {
+            window.location = "calendar.html";
+        }
+        // --------------- LOAD PROFILE ---------------
+        async function loadProfile() {
+            const res = await fetch(API + "/user/" + localStorage.getItem("user_id"));
+            const user = await res.json();
+
+            const img = document.getElementById("profilePic");
+
+            img.src = user.profile_image
+                ? API + "/" + user.profile_image
+                : "./default.png";
+        }
+
+        // --------------- INIT ---------------
+        window.onload = () => {
+            loadItems();
+            loadProfile();
+        };
+
+
+
+    </script>
+
+</body>
+</html>

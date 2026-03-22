@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calender</title>
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+</head>
+<body>
+    <style>
+        body {
+        font-family: sans-serif;
+        background: #f5efe6;
+        padding: 20px;
+        }
+
+        #calendar {
+        max-width: 900px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        }
+    </style>
+
+    <h2 style="text-align:center;">📅 My Calendar</h2>
+
+    <div id="calendar"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+    <script>
+        const API = "http://127.0.0.1:5000";
+
+        document.addEventListener("DOMContentLoaded", async function () {
+
+            const user_id = localStorage.getItem("user_id");
+
+            const res = await fetch(API + "/appointments/" + user_id);
+            const data = await res.json();
+
+            const events = data.map(a => ({
+                title: a.title,
+                date: a.date
+            }));
+
+            const calendarEl = document.getElementById("calendar");
+
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: "dayGridMonth",
+                events: events
+            });
+
+            calendar.render();
+        });
+    </script>
+</body>
+</html>
